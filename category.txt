@@ -1,0 +1,16 @@
+    "EL": ELECTRICAL
+    "ME": MECHANICALS
+    "CV": CIVIL
+    "IT": IT & ACCESSORIES
+    "HE": HEAVY EQUIPMENTS & AUTOMOBILES
+    "BP": BUSINESS PROMOTION & MARKETING
+    "FG": FINISHED GOODS
+    "RM": RAW MATERIAL
+    "AR": Auxiliary Raw Material
+    "PS": PRINTING & STATIONARY
+    "OT": OTHER
+    "AS": Asset
+    "HS": HEALTH & SAFETY
+    "FL": FUEL LUBRICANTS AND GAS
+    "MS": Mesh
+    

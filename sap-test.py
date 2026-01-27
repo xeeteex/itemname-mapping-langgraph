@@ -53,7 +53,7 @@ api_key = os.getenv("GOOGLE_API_KEY")
 if not api_key:
     raise ValueError("GOOGLE_API_KEY environment variable is not set.")
 
-model = init_chat_model("google_genai:gemini-2.5-flash-lite", api_key=api_key, max_tokens=500)
+model = init_chat_model("google_genai:gemini-2.5-flash", api_key=api_key, max_tokens=500)
 
 
 def item_description(state: SAPState):
@@ -127,6 +127,18 @@ def get_similar_item(state: SAPState):
             "ItemCode": "NO_MATCH",
             "ItemName": "NO_MATCH"
         }
+
+
+def fuzzy_conditional_node(state: SAPState):
+    """Conditional node to determine next step based on fuzzy match result."""
+    matched_item = get_similar_item(state)
+    
+    if matched_item["ItemCode"] != "NO_MATCH":
+        # Good fuzzy match found, go to item code mapping
+        return "map_category_through_itemcode"
+    else:
+        # No match, continue to category mapping
+        return "category_mapping"
 
 
 def category_mapping(state: SAPState):
@@ -230,12 +242,20 @@ def fetch_item_info(item_code: str, neo4j_conn: Neo4jConnection) -> dict:
             logger.warning(f"Item code {item_code} not found in database")
             return None
 
+def map_category_through_itemcode(state: SAPState):
+    """Placeholder node for mapping through item code."""
+    return state
+
 graph = StateGraph(SAPState)
 graph.add_node("item_description", item_description)
 graph.add_node("category_mapping", category_mapping)
+graph.add_node("map_category_through_itemcode", map_category_through_itemcode)
+
 graph.add_edge(START, "item_description")
-graph.add_edge("item_description", "category_mapping")
+graph.add_conditional_edges("item_description", fuzzy_conditional_node)
+graph.add_edge("map_category_through_itemcode", END)
 graph.add_edge("category_mapping", END)
+
 app = graph.compile()
 
 if __name__ == "__main__":
@@ -244,7 +264,7 @@ if __name__ == "__main__":
     try:
         # Step 1:Generate description and map to category
         result = app.invoke({
-            "item_name": "TMT Bar 28 MM",
+            "item_name": "ram temt pl",
             "vendor_name": "Laxmi Steel"
         })
 
